@@ -18,12 +18,14 @@ function createApp(cfg) {
 
   const allowedOrigins = (cfg.clientUrl || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim());
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin) || cfg.nodeEnv !== 'production') {
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
+        if (!origin || allowedOrigins.includes(normalizedOrigin) || cfg.nodeEnv !== 'production') {
           return callback(null, true);
         }
         return callback(new Error('Not allowed by CORS'));
@@ -36,6 +38,14 @@ function createApp(cfg) {
   app.use(express.urlencoded({ extended: true }));
 
   app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
+
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'ok',
+      message: 'IT Helpdesk Assistant API is running',
+      health: '/api/health',
+    });
+  });
 
   app.get('/api/health', (req, res) => {
     res.json({

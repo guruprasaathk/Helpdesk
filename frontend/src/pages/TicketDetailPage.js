@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
-import { staffApi, ticketApi } from '../services/api';
+import { resolveAssetUrl, staffApi, ticketApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function TicketDetailPage() {
@@ -283,7 +283,7 @@ export default function TicketDetailPage() {
                     <span className="text-slate-400 block">Attachment</span>
                     {ticket.attachment?.path ? (
                       <a
-                        href={ticket.attachment.path}
+                        href={resolveAssetUrl(ticket.attachment.path)}
                         target="_blank"
                         rel="noreferrer"
                         className="font-semibold text-blue-600 hover:underline"
