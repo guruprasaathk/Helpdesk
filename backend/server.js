@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const { validateConfigOnStartup } = require('./config/env');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
@@ -51,6 +52,8 @@ function createApp(cfg) {
     res.json({
       status: 'ok',
       service: 'IT Helpdesk Assistant API',
+      dbHost: mongoose.connection.host || 'disconnected',
+      dbName: mongoose.connection.name || '',
       aiMode: cfg.ai.isMockMode ? 'mock' : 'live',
       aiProvider: cfg.ai.effectiveProvider,
       vectorStore: cfg.vectorDb.effectiveProvider,
